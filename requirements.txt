@@ -1,0 +1,39 @@
+# James Global - Dependências
+# Instale com: pip install -r requirements.txt
+
+# ---- CEREBRO (LLM) ----
+anthropic>=0.49.0          # Claude 3.5 Sonnet - motor de inteligencia
+
+# ---- MEMORIA ----
+chromadb>=1.0.0            # Banco de dados vetorial para memoria semantica
+
+# ---- VOZ ----
+openai-whisper>=20231117   # STT - reconhecimento de voz (roda local)
+sounddevice>=0.5.0         # Captura de audio do microfone
+
+# ---- VISAO ----
+mss>=9.0.0                 # Captura de tela cross-platform
+Pillow>=10.0.0             # Processamento de imagens
+
+# ---- CONTROLE DO PC ----
+pyautogui>=0.9.54          # Controle de mouse e teclado
+pywin32>=306               # Integracao com API do Windows
+psutil>=5.9.0              # Monitoramento de processos
+
+# ---- WEB E AUTOMACAO ----
+playwright>=1.40.0         # Navegador autonomo (WhatsApp Web + pesquisa)
+aiohttp>=3.9.0             # HTTP assíncrono para webhooks mobile
+
+# ---- GOOGLE (EMAIL) ----
+google-api-python-client>=2.100.0
+google-auth-oauthlib>=1.1.0
+google-auth-httplib2>=0.1.1
+
+# ---- UTILITARIOS ----
+python-dotenv>=1.0.0       # Leitura do .env (cofre de chaves)
+python-xlib>=0.33          # Integracao com janelas do sistema (Linux fallback)
+
+# ---- FUTURO (descomente quando pronto para integrar) ----
+# torch>=2.0.0             # Para YOLOv8 e modelos locais
+# ultralytics>=8.0.0       # YOLOv8 - visao computacional rapida (rua)
+# kivy>=2.3.0              # App mobile para streaming camera/mic

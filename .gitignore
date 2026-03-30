@@ -1,0 +1,37 @@
+# JAMES GLOBAL - .gitignore - JARVIS ELITE
+# Evitando o vazamento de chaves e lixo de sistema
+
+# Segurança (ESSENCIAL)
+Dev/.env
+.env
+*.env
+vault.json
+Core/Security.py.vault
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+.env/
+build/
+dist/
+*.egg-info/
+
+# Media e Cache
+Web/james_voice.mp3
+Dev/temp_voice.mp3
+Logs/*.log
+*.img
+*.png
+*.jpg
+*.mp4
+
+# IDEs e Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

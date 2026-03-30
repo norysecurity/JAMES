@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAMES GLOBAL - Dashboard Jarvis Elite V2.8</title>
+    <style>
+        :root {
+            --bg-color: #010409;
+            --panel-bg: #0d1117;
+            --neon-blue: #00f2ff;
+            --neon-purple: #9d00ff;
+            --text-color: #c9d1d9;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(90deg, #010409, #161b22);
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--neon-blue);
+            box-shadow: 0 0 20px rgba(0, 242, 255, 0.2);
+            z-index: 100;
+        }
+
+        .status-container { display: flex; gap: 20px; align-items: center; }
+        .status-item { font-size: 0.85em; display: flex; align-items: center; gap: 8px; color: #8b949e; }
+        .dot { width: 10px; height: 10px; border-radius: 50%; background: #30363d; }
+        .dot.online { background: #238636; box-shadow: 0 0 10px #238636; }
+        .dot.thinking { background: var(--neon-purple); box-shadow: 0 0 15px var(--neon-purple); animation: pulse 0.8s infinite; }
+
+        @keyframes pulse { 0% { opacity: 0.4; } 50% { opacity: 1; } 100% { opacity: 0.4; } }
+
+        main {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 3.2fr 1fr;
+            gap: 20px;
+            padding: 20px;
+            overflow: hidden;
+        }
+
+        #chat-panel {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #30363d;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+            overflow: hidden;
+        }
+
+        #chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            scrollbar-width: thin;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 14px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            animation: slideIn 0.3s ease-out;
+            word-wrap: break-word;
+        }
+
+        @keyframes slideIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+
+        .user-message { align-self: flex-end; background: #1f6feb; color: white; border-bottom-right-radius: 4px; border: 1px solid #388bfd; }
+        .james-message { align-self: flex-start; background: #161b22; border-left: 4px solid var(--neon-blue); border-top-left-radius: 4px; border-top: 1px solid #30363d; border-right: 1px solid #30363d; }
+
+        aside { display: flex; flex-direction: column; gap: 20px; overflow: hidden; }
+        .side-panel {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            padding: 18px;
+            border: 1px solid #30363d;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        #monitor-context {
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.9em;
+            color: #8b949e;
+            scrollbar-width: none;
+            max-height: 250px;
+        }
+
+        .input-area {
+            padding: 15px 25px;
+            background: #161b22;
+            display: flex;
+            gap: 12px;
+            border-top: 1px solid #30363d;
+        }
+
+        input {
+            flex: 1;
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 30px;
+            padding: 14px 25px;
+            color: white;
+            outline: none;
+            font-size: 1em;
+            transition: 0.2s;
+        }
+
+        input:focus { border-color: var(--neon-blue); box-shadow: 0 0 15px rgba(0,242,255,0.1); }
+
+        .visualizer { height: 70px; display: flex; align-items: center; justify-content: center; gap: 4px; }
+        .bar { width: 5px; background: var(--neon-blue); border-radius: 3px; height: 6px; transition: height 0.08s ease; }
+
+        /* INDICADOR DE VOZ */
+        #voice-alert {
+            position: fixed;
+            bottom: 90px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 5px 20px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            display: none;
+            z-index: 1000;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Reprodutor de Audio Oculto -->
+    <audio id="james-audio" style="display: none;"></audio>
+
+    <div id="voice-alert">🎤 Capturando voz...</div>
+
+    <header>
+        <div style="font-weight: bold; font-size: 1.4em; color: var(--neon-blue); letter-spacing: 1px;">JAMES GLOBAL <span style="font-weight: normal; font-size: 0.55em; border: 1px solid #30363d; padding: 2px 8px; border-radius: 10px; vertical-align: middle;">ELITE V2.8</span></div>
+        <div class="status-container">
+            <div class="status-item"><div class="dot online"></div> Global Jarvis Online</div>
+            <div class="status-item" id="thinking-indicator"><div class="dot"></div> Jarvis Pensando...</div>
+        </div>
+    </header>
+
+    <main>
+        <section id="chat-panel">
+            <div id="chat-messages">
+                <div class="message james-message">Sincronia Estabilizada V2.8. Sou o James e estou pronto para o combate.</div>
+            </div>
+            <div class="input-area">
+                <input type="text" id="user-input" placeholder="Comande o James via Voz ou Texto..." autocomplete="off">
+                <button id="send-btn" style="background: var(--neon-blue); border: none; border-radius: 50%; width: 48px; cursor: pointer; color: black; font-weight: bold; box-shadow: 0 0 10px var(--neon-blue);">➤</button>
+            </div>
+        </section>
+
+        <aside>
+            <div class="side-panel">
+                <h4 style="margin:0 0 15px 0; color: var(--neon-blue); font-size: 0.9em; text-transform: uppercase;">Monitor Ativo</h4>
+                <div id="monitor-context">Visão Jarvis em espera...</div>
+            </div>
+            <div class="side-panel">
+                <h4 style="margin:0 0 15px 0; font-size: 0.9em; text-transform: uppercase;">Visualizador de Voz</h4>
+                <div class="visualizer" id="wave-visualizer"></div>
+                <p style="font-size: 0.7em; text-align: center; color: #484f58; margin-top: 10px;">Capturando Mic em Tempo Real</p>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const userInput = document.getElementById('user-input');
+        const monitorContext = document.getElementById('monitor-context');
+        const thinkingIndicator = document.querySelector('#thinking-indicator .dot');
+        const visualizer = document.getElementById('wave-visualizer');
+        const jamesAudio = document.getElementById('james-audio');
+        const voiceAlert = document.getElementById('voice-alert');
+
+        for(let i=0; i<30; i++) {
+            const bar = document.createElement('div');
+            bar.className = 'bar';
+            visualizer.appendChild(bar);
+        }
+
+        const ws = new WebSocket(`ws://${location.host}/ws/jarvis`);
+
+        ws.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+
+            if (data.type === "status") {
+                const bars = document.querySelectorAll('.bar');
+                const vol = data.vol || 0;
+                bars.forEach((bar, j) => {
+                    const h = Math.max(6, (vol * (1 + Math.sin(Date.now()/150 + j))) / 1.6);
+                    bar.style.height = Math.min(70, h) + 'px';
+                });
+
+                // Mostra alerta visual apenas se o volume for relevante
+                if(vol > 5) voiceAlert.style.display = 'block';
+                else voiceAlert.style.display = 'none';
+
+                if(data.ctx) monitorContext.textContent = data.ctx;
+                thinkingIndicator.className = data.thinking ? "dot thinking" : "dot";
+            }
+
+            if (data.type === "chat") {
+                addMessage(data.who, data.text);
+            }
+
+            if (data.type === "play_voice") {
+                console.log("Recebendo voz V2.8...");
+                jamesAudio.src = data.url;
+                jamesAudio.play().catch(e => console.log("Permita o áudio clicando no Dashboard uma vez."));
+            }
+        };
+
+        function addMessage(who, text) {
+            const div = document.createElement('div');
+            div.className = `message ${who}-message`;
+            div.textContent = text;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTo({ top: chatMessages.scrollHeight, behavior: 'smooth' });
+        }
+
+        function sendMessage() {
+            const text = userInput.value.trim();
+            if(!text) return;
+            fetch('/api/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({text})
+            });
+            userInput.value = '';
+        }
+
+        userInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') sendMessage(); });
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+
+        document.body.addEventListener('click', () => { console.log("Áudio Jarvis Ativado."); }, {once: true});
+    </script>
+</body>
+</html>
